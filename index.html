@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avalanche dApp - Day 3 Frontend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-custom {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+    
+    <div class="w-full max-w-md border border-gray-700 rounded-xl p-6 space-y-6 bg-black/50 backdrop-blur-sm shadow-2xl">
+        
+        <!-- Header -->
+        <div class="text-center space-y-2">
+            <div class="flex items-center justify-center gap-2">
+                <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold">A</span>
+                </div>
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-red-500 to-red-300 bg-clip-text text-transparent">
+                    Avalanche dApp
+                </h1>
+            </div>
+            <p class="text-sm text-gray-400">Dwi Anisa — 231011400559</p>
+        </div>
+        <div id="successAlert" class="hidden bg-green-900/30 border border-green-700 rounded-lg p-3">
+            <p class="text-sm text-green-300">✅ Transaction successful!</p>
+        </div>
+        <div id="errorAlert" class="hidden bg-red-900/30 border border-red-700 rounded-lg p-3">
+            <p class="text-sm text-red-300" id="errorMessage"></p>
+        </div>
+        <div class="space-y-3">
+            <div id="connectSection">
+                <button 
+                    id="connectBtn"
+                    class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 shadow-lg"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                    Connect Wallet
+                </button>
+            </div>
+
+            <div id="walletInfo" class="hidden space-y-3 bg-gray-900/50 rounded-lg p-4 border border-gray-700">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm text-gray-400">Connected Address</p>
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse-custom"></div>
+                </div>
+                
+                <div class="flex items-center justify-between bg-black/50 rounded p-2">
+                    <p class="font-mono text-sm" id="walletAddress">0x742d...0bEb</p>
+                    <button
+                        id="copyBtn"
+                        class="text-xs text-gray-400 hover:text-white transition-colors"
+                    >
+                        Copy
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-gray-400">
+                    <div class="w-2 h-2 bg-orange-500 rounded-full"></div>
+                    <span>Avalanche Fuji Testnet</span>
+                </div>
+
+                <button
+                    id="disconnectBtn"
+                    class="text-red-400 text-sm hover:text-red-300 transition-colors underline"
+                >
+                    Disconnect
+                </button>
+            </div>
+        </div>
+        <div id="readSection" class="hidden border-t border-gray-700 pt-4 space-y-3">
+            <p class="text-sm text-gray-400 flex items-center gap-2">
+                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                Contract Value (read)
+            </p>
+
+            <div id="loadingRead" class="hidden flex items-center gap-2 text-gray-300">
+                <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
+                    <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" class="opacity-75"></path>
+                </svg>
+                <p>Loading...</p>
+            </div>
+
+            <div id="valueDisplay" class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-lg p-4 border border-blue-700/50">
+                <p class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent" id="contractValue">
+                    0
+                </p>
+            </div>
+
+            <button
+                id="refreshBtn"
+                class="flex items-center gap-2 text-sm text-gray-300 hover:text-white transition-colors"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Refresh value
+            </button>
+        </div>
+        <div id="writeSection" class="hidden border-t border-gray-700 pt-4 space-y-3">
+            <p class="text-sm text-gray-400 flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                Update Contract Value
+            </p>
+
+            <input
+                type="number"
+                id="valueInput"
+                placeholder="Enter new value (e.g., 42)"
+                class="w-full p-3 rounded-lg bg-gray-900 border border-gray-700 focus:border-blue-500 focus:outline-none transition-colors placeholder:text-gray-500"
+            />
+
+            <div id="inputError" class="hidden flex items-center gap-2 text-red-400 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p id="inputErrorText"></p>
+            </div>
+
+            <button
+                id="setValueBtn"
+                class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 disabled:from-gray-700 disabled:to-gray-600 text-white py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 shadow-lg"
+            >
+                Set Value
+            </button>
+        </div>
+
+        <div class="border-t border-gray-700 pt-4">
+            <p class="text-xs text-gray-500 text-center">
+                🔒 Smart contract = single source of truth
+            </p>
+            <p class="text-xs text-gray-600 text-center mt-1">
+                Frontend is just the UI layer
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        let isConnected = false;
+        let walletAddress = '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb';
+        let contractValue = 0;
+        let isLoading = false;
+
+        const connectBtn = document.getElementById('connectBtn');
+        const connectSection = document.getElementById('connectSection');
+        const walletInfo = document.getElementById('walletInfo');
+        const walletAddressEl = document.getElementById('walletAddress');
+        const copyBtn = document.getElementById('copyBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const readSection = document.getElementById('readSection');
+        const writeSection = document.getElementById('writeSection');
+        const loadingRead = document.getElementById('loadingRead');
+        const valueDisplay = document.getElementById('valueDisplay');
+        const contractValueEl = document.getElementById('contractValue');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const valueInput = document.getElementById('valueInput');
+        const inputError = document.getElementById('inputError');
+        const inputErrorText = document.getElementById('inputErrorText');
+        const setValueBtn = document.getElementById('setValueBtn');
+        const successAlert = document.getElementById('successAlert');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function shortenAddress(address) {
+            return `${address.slice(0, 6)}...${address.slice(-4)}`;
+        }
+
+        function showSuccess(message) {
+            successAlert.classList.remove('hidden');
+            setTimeout(() => {
+                successAlert.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorAlert.classList.remove('hidden');
+            setTimeout(() => {
+                errorAlert.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showInputError(message) {
+            inputErrorText.textContent = message;
+            inputError.classList.remove('hidden');
+        }
+
+        function hideInputError() {
+            inputError.classList.add('hidden');
+        }
+
+        connectBtn.addEventListener('click', async () => {
+            connectBtn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
+                    <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" class="opacity-75"></path>
+                </svg>
+                Connecting...
+            `;
+            connectBtn.disabled = true;
+
+            setTimeout(() => {
+                isConnected = true;
+                connectSection.classList.add('hidden');
+                walletInfo.classList.remove('hidden');
+                readSection.classList.remove('hidden');
+                writeSection.classList.remove('hidden');
+                walletAddressEl.textContent = shortenAddress(walletAddress);
+                
+                loadContractValue();
+            }, 1500);
+        });
+
+        disconnectBtn.addEventListener('click', () => {
+            isConnected = false;
+            connectSection.classList.remove('hidden');
+            walletInfo.classList.add('hidden');
+            readSection.classList.add('hidden');
+            writeSection.classList.add('hidden');
+            connectBtn.innerHTML = `
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+                Connect Wallet
+            `;
+            connectBtn.disabled = false;
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(walletAddress);
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+            }, 2000);
+        });
+
+        function loadContractValue() {
+            loadingRead.classList.remove('hidden');
+            valueDisplay.classList.add('hidden');
+
+            setTimeout(() => {
+                contractValue = Math.floor(Math.random() * 1000);
+                contractValueEl.textContent = contractValue;
+                loadingRead.classList.add('hidden');
+                valueDisplay.classList.remove('hidden');
+            }, 1000);
+        }
+
+        refreshBtn.addEventListener('click', () => {
+            const svg = refreshBtn.querySelector('svg');
+            svg.classList.add('animate-spin');
+            loadContractValue();
+            setTimeout(() => {
+                svg.classList.remove('animate-spin');
+            }, 1000);
+        });
+
+        valueInput.addEventListener('input', () => {
+            hideInputError();
+            
+            const value = valueInput.value;
+            if (value && (isNaN(value) || Number(value) < 0)) {
+                showInputError('Please enter a valid positive number');
+                setValueBtn.disabled = true;
+            } else {
+                setValueBtn.disabled = false;
+            }
+        });
+
+        setValueBtn.addEventListener('click', async () => {
+            const value = valueInput.value;
+            
+            if (!value) {
+                showInputError('Please enter a value');
+                return;
+            }
+
+            if (isNaN(value) || Number(value) < 0) {
+                showInputError('Please enter a valid positive number');
+                return;
+            }
+
+            hideInputError();
+            
+            setValueBtn.disabled = true;
+            setValueBtn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
+                    <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" class="opacity-75"></path>
+                </svg>
+                Sending Transaction...
+            `;
+
+            setTimeout(() => {
+                contractValue = Number(value);
+                contractValueEl.textContent = contractValue;
+                
+                setValueBtn.innerHTML = 'Set Value';
+                setValueBtn.disabled = false;
+                
+                valueInput.value = '';
+                
+                showSuccess('Transaction successful!');
+            }, 2000);
+        });
+    </script>
+
+</body>
+</html>
